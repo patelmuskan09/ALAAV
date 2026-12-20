@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { Pool } from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -807,8 +808,9 @@ function isValidEndpointUrl(value?: string): value is string {
 export class AlaavStore {
   private rawDynamoClient: DynamoDBClient | null = null;
   private dynamoClient: DynamoDBDocumentClient | null = null;
+  private postgresPool: Pool | null = null;
   private tablePrefix: string;
-  private storageMode: 'dynamodb' | 'local' = 'local';
+  private storageMode: 'dynamodb' | 'postgres' | 'local' = 'local';
   private cache: PersistedDatabase | null = null;
   private tablesVerified = false;
 
@@ -854,9 +856,23 @@ export class AlaavStore {
       this.dynamoClient = DynamoDBDocumentClient.from(client);
       this.storageMode = 'dynamodb';
     }
+
+    if (isConfiguredEnvValue(process.env.DATABASE_URL)) {
+      this.postgresPool = new Pool({
+        connectionString: process.env.DATABASE_URL.trim(),
+        ssl: { rejectUnauthorized: false },
+        max: 5,
+        idleTimeoutMillis: 30000,
+        connectionTimeoutMillis: 10000,
+      });
+
+      if (!this.dynamoClient) {
+        this.storageMode = 'postgres';
+      }
+    }
   }
 
-  getStorageMode(): 'dynamodb' | 'local' {
+  getStorageMode(): 'dynamodb' | 'postgres' | 'local' {
     return this.storageMode;
   }
 
@@ -974,6 +990,20 @@ export class AlaavStore {
     fs.renameSync(tmpFile, DATA_FILE);
   }
 
+  private async persistDatabase(db: PersistedDatabase): Promise<void> {
+    if (this.postgresPool) {
+      await this.postgresPool.query(
+        `INSERT INTO alaav_state (id, data, updated_at)
+         VALUES ('main', $1::jsonb, NOW())
+         ON CONFLICT (id) DO UPDATE
+         SET data = EXCLUDED.data, updated_at = NOW()`,
+        [JSON.stringify(db)]
+      );
+      return;
+    }
+
+    this.persistLocal(db);
+  }
   private async loadDatabase(): Promise<PersistedDatabase> {
     if (this.dynamoClient) {
       try {
@@ -1023,9 +1053,41 @@ export class AlaavStore {
         console.log(
           `[AlaavStore] DynamoDB unavailable (${reason}); using local persistent store.`
         );
-        this.storageMode = 'local';
+        this.storageMode = this.postgresPool ? 'postgres' : 'local';
         this.dynamoClient = null;
         this.rawDynamoClient = null;
+      }
+    }
+
+    if (this.postgresPool) {
+      try {
+        await this.postgresPool.query(`
+          CREATE TABLE IF NOT EXISTS alaav_state (
+            id TEXT PRIMARY KEY,
+            data JSONB NOT NULL,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )
+        `);
+
+        const result = await this.postgresPool.query(
+          "SELECT data FROM alaav_state WHERE id = 'main' LIMIT 1"
+        );
+
+        if (result.rows.length > 0) {
+          return this.normalizeDb(result.rows[0].data as PersistedDatabase);
+        }
+
+        const seeded = buildSeedDatabase();
+        await this.persistDatabase(seeded);
+        return seeded;
+      } catch (err) {
+        const reason = err instanceof Error ? err.message : String(err);
+        console.error(
+          `[AlaavStore] PostgreSQL unavailable (${reason}); falling back to local storage.`
+        );
+        this.storageMode = 'local';
+        await this.postgresPool.end().catch(() => undefined);
+        this.postgresPool = null;
       }
     }
 
@@ -1384,7 +1446,7 @@ export class AlaavStore {
     }
 
     if (!this.dynamoClient && createdAlerts.length > 0) {
-      this.persistLocal(db);
+      await this.persistDatabase(db);
     }
 
     return createdAlerts;
@@ -1440,7 +1502,7 @@ export class AlaavStore {
         ),
       ]);
     } else {
-      this.persistLocal(db);
+      await this.persistDatabase(db);
     }
 
     return { alert: target, alreadyAcknowledged: false };
@@ -1507,7 +1569,7 @@ export class AlaavStore {
         ),
       ]);
     } else {
-      this.persistLocal(db);
+      await this.persistDatabase(db);
     }
 
     return { alert: target, alreadyResolved: false };
@@ -1557,7 +1619,7 @@ export class AlaavStore {
         ),
       ]);
     } else {
-      this.persistLocal(db);
+      await this.persistDatabase(db);
     }
 
     const generatedAlerts = active ? await this.evaluateColdWaveAlerts() : [];
@@ -1699,7 +1761,7 @@ export class AlaavStore {
           ),
         ]);
       } else {
-        this.persistLocal(db);
+        await this.persistDatabase(db);
       }
 
       const generatedAlerts = await this.evaluateColdWaveAlerts();
@@ -1778,7 +1840,7 @@ export class AlaavStore {
           ),
         ]);
       } else {
-        this.persistLocal(db);
+        await this.persistDatabase(db);
       }
 
       return {
@@ -1848,7 +1910,7 @@ export class AlaavStore {
           ),
         ]);
       } else {
-        this.persistLocal(db);
+        await this.persistDatabase(db);
       }
 
       return {

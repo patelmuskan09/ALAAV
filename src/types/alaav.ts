@@ -165,7 +165,7 @@ export interface DashboardPayload {
   recentActivity: ActivityEvent[];
   alerts: ColdWaveAlert[];
   weatherState: WeatherState;
-  storageMode: 'dynamodb' | 'local';
+  storageMode: 'dynamodb' | 'postgres' | 'local';
   lastSmsAt: string | null;
   serverTime: string;
 }
