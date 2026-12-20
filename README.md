@@ -2,34 +2,36 @@
 
 **A Night Shelter Coordination and Availability Platform**
 
-Alaav is a shelter coordination platform designed to improve access to night shelters during cold weather. It helps shelter coordinators manage bed availability, track people who could not be accommodated, and share real-time shelter information with people seeking a safe place to stay.
+Alaav is a shelter coordination platform designed to improve access to night shelters during extreme cold weather. It helps shelter coordinators manage bed availability, track people who could not be accommodated, and share shelter information with people searching for a safe place to stay.
 
-The goal is simple: make shelter information more accessible and help coordinators respond more effectively when people need warmth and safety.
+The vision behind Alaav is simple: make shelter information accessible, improve coordination, and help ensure that people are not left without a safe place during freezing nights.
 
 ## The Problem
 
-During cold nights, people searching for shelter often struggle to find accurate information about available beds. At the same time, shelter coordinators may lack a centralized way to communicate availability, record turnaways, and monitor capacity across multiple shelters.
+During cold weather, people searching for night shelters often struggle to find accurate information about available beds. Shelter coordinators may also lack a centralized system to communicate availability, monitor capacity, and record people who could not be accommodated.
 
-Alaav aims to bridge this gap through a centralized coordination platform and a simple messaging-based interface.
+This information gap can delay access to shelter when it matters most.
+
+Alaav aims to bridge this gap through a centralized coordination platform supported by simple messaging-based interactions.
 
 ## Key Features
 
 - **Live Shelter Availability:** Monitor available beds and occupancy across registered shelters.
-- **Telegram-Based Updates:** Allow shelter caretakers to update availability using simple text commands.
-- **Shelter Discovery:** Help people find shelters with available beds through location-based queries.
-- **Turnaway Tracking:** Record the number of people who could not be accommodated.
-- **Capacity Monitoring:** Identify shelters approaching full capacity.
-- **Coordinator Dashboard:** View shelter statistics, availability, activity timelines, and operational updates.
+- **Shelter Coordination Dashboard:** View shelter statistics, capacity, availability, and operational activity.
+- **Turnaway Tracking:** Record the number of people who could not be accommodated at a shelter.
+- **Capacity Monitoring:** Identify shelters approaching full capacity and monitor availability changes.
+- **Shelter Discovery:** Help people identify shelters with available beds based on their location.
 - **Cold Wave Alerts:** Support alerts and acknowledgements during extreme cold weather.
-- **Real-Time Synchronization:** Keep dashboard information updated as new shelter reports arrive.
+- **Messaging-Based Interaction:** Demonstrate simple commands for shelter updates and shelter discovery through the current Telegram prototype.
+- **SMS Integration (Planned):** Extend the messaging workflows to regular SMS so people can access shelter information without installing an application or requiring an internet connection.
 
 ## How It Works
 
-### For Shelter Caretakers
+### 1. Shelter Caretakers
 
-Caretakers can send simple Telegram messages to report shelter availability and turnaways.
+Caretakers can report available beds, record turnaways, and check shelter status using simple text commands.
 
-Example commands:
+Example commands in the current Telegram prototype:
 
 ```text
 FREE S12 12
@@ -37,17 +39,31 @@ TURNED S12 5
 STATUS S12
 ```
 
-### For People Seeking Shelter
+### 2. People Seeking Shelter
 
-People can send a shelter search request through Telegram.
+People can request information about shelters in a particular location.
 
-Example:
+Example command:
 
 ```text
 SHELTER DELHI
 ```
 
 Alaav responds with relevant shelter information, including available beds and location details.
+
+### 3. Coordinator Dashboard
+
+Coordinators can monitor shelter availability, occupancy, turnaway records, capacity levels, activity updates, and cold wave alerts through a centralized dashboard.
+
+## Current Prototype and Planned SMS Solution
+
+The current prototype uses Telegram to demonstrate the messaging workflows for shelter caretakers and people seeking shelter. This allows the core functionality to be tested without depending on production SMS infrastructure.
+
+The intended solution is SMS-based. The goal is to allow caretakers to report shelter availability and people to discover available shelters using ordinary text messages, without requiring a smartphone application or internet access.
+
+Actual SMS deployment requires telecom permissions, DLT registration, and messaging provider configuration. These requirements are being considered as part of the planned production integration.
+
+Telegram is therefore the prototype communication channel, while SMS is the intended real-world communication channel.
 
 ## Technology Stack
 
@@ -65,7 +81,7 @@ Alaav responds with relevant shelter information, including available beds and l
 **Cloud and Infrastructure**
 - AWS DynamoDB integration
 - AWS-oriented infrastructure design
-- Telegram Bot API
+- Telegram Bot API for prototype messaging
 - Cloudflare Tunnel for local testing
 
 ## Project Structure
@@ -109,9 +125,9 @@ npm install
 
 ### Environment Configuration
 
-Create a `.env` file in the project root and configure the required environment variables for your chosen storage and messaging setup.
+Create a `.env` file in the project root and configure the required environment variables for the storage and messaging services you intend to use.
 
-Keep credentials private. Never commit your `.env` file.
+Keep all credentials private. Never commit your `.env` file to GitHub.
 
 ### Run Locally
 
@@ -127,12 +143,16 @@ npm run dev
 npm run build
 ```
 
-## Current Development Status
+## Development Status
 
-Alaav includes a working coordinator dashboard and Telegram-based caretaker and shelter-seeker workflows. The project is being developed with a focus on reliable shelter availability updates, turnaway tracking, and cold-weather coordination.
+Alaav currently includes a working coordinator dashboard, shelter availability management, turnaway tracking, and Telegram-based prototype messaging workflows.
+
+The project is being developed towards a more accessible SMS-based shelter coordination system. Production SMS integration and persistent cloud storage require their respective provider configurations and permissions.
 
 ## Vision
 
-Alaav aims to make night shelter coordination more accessible, responsive, and reliable so that people searching for warmth and safety can find the help they need.
+Alaav aims to make night shelter coordination more accessible, responsive, and reliable.
 
-**Built with the intention of making every available shelter count.**
+By connecting shelter availability information with people who need it, the project seeks to reduce information gaps and help more people find warmth and safety during extreme cold weather.
+
+**Alaav means warmth. Our goal is to make that warmth easier to find.**
