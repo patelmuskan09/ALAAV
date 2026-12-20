@@ -6,6 +6,10 @@ Alaav is a shelter coordination platform designed to improve access to night she
 
 The vision behind Alaav is simple: make shelter information accessible, improve coordination, and help ensure that people are not left without a safe place during freezing nights.
 
+
+**Live Demo:** https://alaav.onrender.com/
+
+
 ## The Problem
 
 During cold weather, people searching for night shelters often struggle to find accurate information about available beds. Shelter coordinators may also lack a centralized system to communicate availability, monitor capacity, and record people who could not be accommodated.
