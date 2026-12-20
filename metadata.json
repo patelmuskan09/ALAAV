@@ -1,6 +1,0 @@
-{
-  "name": "Alaav — Night-Shelter Operations",
-  "description": "Coordinator operations dashboard for real-time night-shelter capacity tracking, unmet-demand turn-away monitoring, and cold-wave alert response.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
